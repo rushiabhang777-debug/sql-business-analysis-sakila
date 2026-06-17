@@ -1,0 +1,116 @@
+
+  ===== LEARN SKAKILA BY CODE =====
+
+   SELECT * FROM film
+   where length < 100 and rating in ('G', 'PG')
+   limit 5;
+
+    
+   select * from film;
+   select * from film_actor;
+   select * from actor;
+    
+    
+    select title from film
+    where title like 'The%';
+    
+    select title, rating from film;
+    
+    
+    select rating, count(title) as num_movies from film
+    group by rating
+    having num_movies > 200
+    order by 2 desc;
+    
+    select title, rating, length from film
+    where rating = 'G' and length < 100 ;
+    
+   with cte_g as (
+   select title, rating, length from film
+   where rating = 'G' and length < 100) 
+   select * from cte_g
+   where title like 'b%';
+   
+   
+   select title, rating, length from
+   (select title, rating, length from film
+   where rating = 'G' and length < 100) as temparory
+   where length > 80;
+
+
+
+  ===== JOIN TABLE SHAKILA =====
+
+   select * from film;
+   select * from film_actor;
+   select * from actor;
+   
+   
+   select fa.actor_id, fa.film_id, f. title, a. first_name, a. last_name
+   from film_actor fa
+   join film f on fa.film_id = f. film_id
+   join actor a on fa. actor_id = a.actor_id;
+   
+   
+   (select title, rating, length from film
+   where length <80
+   limit 3)
+   union
+   (select title, rating, length from film
+   where length >60
+   limit 3);
+   
+   (select title, rating, length from film
+   where length <80
+   limit 3)
+   union all
+   (select title, rating, length from film
+   where length > 50
+   limit 3);
+
+
+  ===== WINDOW FUNCTION ======
+
+   select title, length, rating,
+   row_number() over (partition by rating order by length desc) as rn
+   from film;
+
+   with cte as (
+   select title, length, rating,
+   row_number() over (partition by rating order by length) as rn
+   from film)
+   select * from cte where rn <= 5;
+
+   select title, length, rating,
+   lead(length,1) over ( order by title) as length_next_movie
+   from film; 
+
+   select title, length, rating,
+   lag(length,1) over ( order by title) as length_next_movie
+   from film; 
+
+
+  ===== RANK FUNCTION =====
+  
+   select title, length,
+   rank() over (order by length) as rnk
+   from film;
+
+   select title, length,
+   dense_rank() over (order by length) as rnk
+   from film;
+
+
+  ===== TRING FUNCTION =====
+  
+   select first_name from actor;
+
+   select lower(first_name) from actor;
+
+   select first_name, char_length(first_name) from actor;
+
+   select first_name, substring(first_name,1,1), lower (substring( first_name,2,99)) from actor;
+
+   select first_name, concat(substring(first_name,1,1), lower (substring( first_name,2,99))) as proper_case from actor;
+
+   select first_name, reverse(first_name) from actor;
